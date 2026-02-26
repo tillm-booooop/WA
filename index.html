@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate App 💡</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+:root {
+  --bg: #090a0f;
+  --glass: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --accent: #00ffcc;
+  --pink: #ff007f;
+  --purple: #b388ff;
+  --water: #00b4ff;
+  --text: #ffffff;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+
+body {
+  margin: 0; font-family: -apple-system, system-ui, sans-serif;
+  background: var(--bg); color: var(--text); padding-bottom: 90px;
+  background-image: radial-gradient(circle at 10% 20%, rgba(255, 0, 127, 0.12), transparent 30%),
+                    radial-gradient(circle at 90% 80%, rgba(0, 255, 204, 0.12), transparent 30%);
+  background-attachment: fixed; min-height: 100vh; overflow-x: hidden;
+}
+
+/* LOGIN SCREEN */
+#login-screen {
+  position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.login-card {
+  background: var(--glass); backdrop-filter: blur(20px); padding: 40px 30px;
+  border-radius: 30px; border: 1px solid var(--glass-border);
+  width: 100%; max-width: 340px; text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+/* APP CONTENT */
+#app-content { display: none; }
+
+/* NAV */
+nav {
+  position: fixed; bottom: 0; left: 0; width: 100%;
+  background: rgba(10, 15, 25, 0.8); backdrop-filter: blur(25px);
+  border-top: 1px solid var(--glass-border);
+  display: flex; justify-content: space-around; padding: 12px 10px 25px 10px; z-index: 1000;
+}
+.nav-item {
+  background: none; border: none; color: #8892b0; font-size: 11px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+}
+.nav-item.active { color: var(--accent); }
+.nav-item span { font-size: 22px; }
+
+/* PAGES */
+.page { display: none; padding: 25px 20px; animation: fadeIn 0.4s ease-out; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--glass); border: 1px solid var(--glass-border); border-radius: 24px;
+  padding: 22px; margin-bottom: 20px; backdrop-filter: blur(15px);
+}
+
+.grid { display: grid; gap: 15px; grid-template-columns: repeat(2, 1fr); }
+
+.menu-btn {
+  background: var(--glass); border: 1px solid var(--glass-border); border-radius: 20px;
+  padding: 20px 10px; color: var(--text); text-align: center; transition: 0.2s;
+  font-weight: 500;
+}
+.menu-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.08); }
+
+input {
+  width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: #fff;
+  padding: 16px; border-radius: 14px; font-size: 16px; margin-bottom: 12px;
+}
+
+button.btn {
+  background: var(--accent); color: #000; border: none; padding: 16px; border-radius: 16px;
+  font-weight: 700; width: 100%; cursor: pointer; font-size: 15px;
+}
+
+/* WATER ANIMATION */
+.bottle { width: 90px; height: 180px; border: 4px solid var(--glass-border); border-radius: 15px 15px 30px 30px; margin: 15px auto; position: relative; overflow: hidden; background: rgba(0,0,0,0.2); }
+.water-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: linear-gradient(to top, #0077ff, #40b4ff); transition: 1s cubic-bezier(0.4, 0, 0.2, 1); }
+
+/* ZEN ANIMATION */
+.zen-circle { width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, var(--accent), transparent); margin: 30px auto; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; box-shadow: 0 0 40px rgba(0,255,204,0.3); transition: 4s ease-in-out; }
+
+/* RECHNER */
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.calc-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #fff; padding: 18px 0; border-radius: 15px; font-size: 20px; }
+#calc-display { font-size: 32px; text-align: right; padding: 20px; background: rgba(0,0,0,0.4); border-radius: 18px; margin-bottom: 15px; min-height: 75px; word-break: break-all; }
+
+.item-row { background: var(--glass); padding: 15px; border-radius: 16px; margin-bottom: 10px; border: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div style="font-size: 60px; margin-bottom: 15px;">💡</div>
+    <h2 style="margin-bottom: 5px; letter-spacing: 1px;">Dawg's Space</h2>
+    <p style="color: #8892b0; margin-bottom: 25px; font-size: 14px;">Identität bestätigen</p>
+    <input type="password" id="pw-input" placeholder="Code..." style="text-align: center;">
+    <button class="btn" onclick="checkPw()">Unlock App</button>
+    <p id="error" style="color: var(--pink); font-size: 12px; margin-top: 15px; display: none;">Ungültiger Code!</p>
+  </div>
+</div>
+
+<div id="app-content">
+  
+  <div id="page-home" class="page active">
+    <h1 style="text-align:center; font-size: 30px; margin: 20px 0;">Dashboard 🤙</h1>
+    <div class="grid">
+      <div class="menu-btn" onclick="navTo('todo')" style="border-top: 3px solid var(--pink);">📋 Tasks</div>
+      <div class="menu-btn" onclick="navTo('water')" style="border-top: 3px solid var(--water);">💧 Hydro</div>
+      <div class="menu-btn" onclick="navTo('zen')" style="border-top: 3px solid var(--accent);">🧘‍♂️ Zen</div>
+      <div class="menu-btn" onclick="navTo('calc')" style="border-top: 3px solid var(--purple);">🧮 Calc</div>
+      <div class="menu-btn" onclick="navTo('glossar')" style="border-top: 3px solid #fff;">📚 Infos</div>
+      <div class="menu-btn" onclick="navTo('dice')" style="border-top: 3px solid var(--accent);">🎲 Würfel</div>
+    </div>
+  </div>
+
+  <div id="page-todo" class="page">
+    <div class="card">
+      <h3>📋 Aufgaben</h3>
+      <input id="todo-in" placeholder="Neu...">
+      <button class="btn" onclick="addTodo()">Hinzufügen</button>
+      <div id="todo-list" style="margin-top:20px;"></div>
+    </div>
+  </div>
+
+  <div id="page-water" class="page">
+    <div class="card" style="text-align:center;">
+      <h3>💧 Hydration</h3>
+      <div class="bottle"><div class="water-fill" id="w-fill"></div></div>
+      <h2 id="w-text">0 / 2000 ml</h2>
+      <div class="grid">
+        <button class="btn" onclick="addWater(250)">+250</button>
+        <button class="btn" onclick="addWater(500)">+500</button>
+      </div>
+      <button class="btn" style="margin-top:10px; background:transparent; border:1px solid #444; color:#888;" onclick="resetWater()">Reset</button>
+    </div>
+  </div>
+
+  <div id="page-zen" class="page">
+    <div class="card" style="text-align:center;">
+      <h3>🧘‍♂️ Deep Breath</h3>
+      <div class="zen-circle" id="z-circle">Focus</div>
+      <h3 id="z-status">Bereit?</h3>
+      <button class="btn" id="z-btn" onclick="toggleZen()">Start</button>
+    </div>
+  </div>
+
+  <div id="page-calc" class="page">
+    <div class="card">
+      <div id="calc-display">0</div>
+      <div class="calc-grid">
+        <button class="calc-btn" onclick="ca('C')">C</button><button class="calc-btn" onclick="ca('del')">⌫</button><button class="calc-btn" onclick="ca('/')">/</button><button class="calc-btn" onclick="ca('*')">×</button>
+        <button class="calc-btn" onclick="ca('7')">7</button><button class="calc-btn" onclick="ca('8')">8</button><button class="calc-btn" onclick="ca('9')">9</button><button class="calc-btn" onclick="ca('-')">-</button>
+        <button class="calc-btn" onclick="ca('4')">4</button><button class="calc-btn" onclick="ca('5')">5</button><button class="calc-btn" onclick="ca('6')">6</button><button class="calc-btn" onclick="ca('+')">+</button>
+        <button class="calc-btn" onclick="ca('1')">1</button><button class="calc-btn" onclick="ca('2')">2</button><button class="calc-btn" onclick="ca('3')">3</button>
+        <button class="calc-btn" onclick="ca('=')" style="background:var(--pink); grid-row: span 2;">=</button>
+        <button class="calc-btn" onclick="ca('0')" style="grid-column: span 2;">0</button><button class="calc-btn" onclick="ca('.')">.</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-glossar" class="page">
+    <div class="card">
+      <h3>📚 Begriff-Suche</h3>
+      <input id="g-search" onkeyup="filterG()" placeholder="Suchen...">
+      <div id="g-list">
+        <div class="item-row"><div><b>HTML</b><br><small>Die Knochen der Website</small></div></div>
+        <div class="item-row"><div><b>CSS</b><br><small>Die Kleidung (Design)</small></div></div>
+        <div class="item-row"><div><b>JS</b><br><small>Das Gehirn (Logik)</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-dice" class="page">
+    <div class="card" style="text-align:center;">
+      <h3>🎲 Zufall</h3>
+      <div id="dice-val" style="font-size:90px; margin:20px;">⚄</div>
+      <button class="btn" onclick="rollDice()">Würfeln</button>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-item active" onclick="navTo('home')" id="n-home"><span>🏠</span>Home</button>
+    <button class="nav-item" onclick="navTo('todo')" id="n-todo"><span>📋</span>Tasks</button>
+    <button class="nav-item" onclick="navTo('water')" id="n-water"><span>💧</span>Hydro</button>
+    <button class="nav-item" onclick="navTo('zen')" id="n-zen"><span>🧘‍♂️</span>Zen</button>
+  </nav>
+
+</div>
+
+<script>
+// LOGIN LOGIK
+function checkPw() {
+  const input = document.getElementById('pw-input').value;
+  if(input === "Dawg") {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-content').style.display = 'block';
+  } else {
+    document.getElementById('error').style.display = 'block';
+    document.getElementById('pw-input').value = '';
+  }
+}
+
+// NAVIGATION
+function navTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  const activeNav = document.getElementById('n-'+id);
+  if(activeNav) activeNav.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// STORAGE HELPERS
+const setS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const getS = (k, d) => JSON.parse(localStorage.getItem(k)) || d;
+
+// WATER
+let water = getS('water_val', 0);
+function upW() {
+  document.getElementById('w-text').innerText = water + " / 2000 ml";
+  document.getElementById('w-fill').style.height = (Math.min(water/2000, 1)*100) + "%";
+}
+function addWater(a) { water += a; setS('water_val', water); upW(); }
+function resetWater() { water = 0; setS('water_val', 0); upW(); }
+upW();
+
+// TODO
+let tasks = getS('tasks_val', []);
+function renderT() {
+  const list = document.getElementById('todo-list');
+  list.innerHTML = tasks.map((t, i) => `<div class="item-row"><span>${t}</span><span onclick="delT(${i})" style="color:var(--pink)">🗑️</span></div>`).join('');
+  setS('tasks_val', tasks);
+}
+function addTodo() {
+  const i = document.getElementById('todo-in');
+  if(i.value) { tasks.push(i.value); i.value = ''; renderT(); }
+}
+function delT(i) { tasks.splice(i, 1); renderT(); }
+renderT();
+
+// ZEN
+let zenActive = false;
+function toggleZen() {
+  const c = document.getElementById('z-circle'), s = document.getElementById('z-status'), b = document.getElementById('z-btn');
+  if(!zenActive) {
+    zenActive = true; b.innerText = "Stop"; s.innerText = "Einatmen...";
+    c.style.transform = "scale(1.6)";
+    window.zTimer = setInterval(() => {
+      if(s.innerText === "Einatmen...") { s.innerText = "Ausatmen..."; c.style.transform = "scale(1)"; }
+      else { s.innerText = "Einatmen..."; c.style.transform = "scale(1.6)"; }
+    }, 4000);
+  } else {
+    clearInterval(window.zTimer); zenActive = false;
+    b.innerText = "Start"; s.innerText = "Bereit?"; c.style.transform = "scale(1)";
+  }
+}
+
+// RECHNER
+let cS = "0";
+function ca(v) {
+  const d = document.getElementById('calc-display');
+  if(v === 'C') cS = "0";
+  else if(v === 'del') cS = cS.slice(0, -1) || "0";
+  else if(v === '=') try { cS = eval(cS).toString(); } catch { cS = "Error"; }
+  else cS = cS === "0" ? v : cS + v;
+  d.innerText = cS;
+}
+
+// GLOSSAR
+function filterG() {
+  const v = document.getElementById('g-search').value.toLowerCase();
+  document.querySelectorAll('#g-list .item-row').forEach(row => {
+    row.style.display = row.innerText.toLowerCase().includes(v) ? 'flex' : 'none';
+  });
+}
+
+// DICE
+function rollDice() {
+  const faces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+  const dice = document.getElementById('dice-val');
+  dice.style.opacity = "0.3";
+  setTimeout(() => {
+    dice.innerText = faces[Math.floor(Math.random()*6)];
+    dice.style.opacity = "1";
+  }, 200);
+}
+</script>
+</body>
+</html>
